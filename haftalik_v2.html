@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Haftalık Kontrol</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kontrol">
+<meta name="theme-color" content="#0f1923">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f1923;
+    --mid: #4a5568;
+    --light: #a0aec0;
+    --line: #e2e8f0;
+    --bg: #f7f8fc;
+    --accent: #1a56db;
+    --accent-bg: #ebf2ff;
+    --good: #276749;
+    --good-bg: #f0fff4;
+    --good-border: #9ae6b4;
+    --warn: #b7791f;
+    --warn-bg: #fffbeb;
+    --warn-border: #f6e05e;
+    --bad: #c53030;
+    --bad-bg: #fff5f5;
+    --bad-border: #feb2b2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* TOP NAV */
+  .topbar {
+    background: var(--ink);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .topbar-tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+
+  .tab-btn:hover { color: rgba(255,255,255,0.8); }
+  .tab-btn.active { color: #fff; border-bottom-color: #5b9bd5; }
+
+  .topbar-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: #1a56db;
+    color: #fff;
+  }
+  .btn-primary:hover { background: #1e429f; }
+
+  .btn-ghost {
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.8);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+
+  /* VIEWS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ===== CHECK VIEW ===== */
+  .check-layout {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* Person filter banner */
+  .filter-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--ink);
+    color: #fff;
+    padding: 8px 14px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .filter-banner button {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: #fff;
+    font-size: 12px;
+    padding: 3px 10px;
+    cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.04em;
+    transition: background 0.15s;
+  }
+  .filter-banner button:hover { background: rgba(255,255,255,0.3); }
+
+  /* SECTION TAB BAR */
+  .section-tabbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 20px;
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 8px;
+  }
+
+  .section-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    color: var(--mid);
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.12s;
+    white-space: nowrap;
+  }
+  .section-tab:hover { background: var(--accent-bg); color: var(--ink); border-color: #c7d9ff; }
+  .section-tab.active { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 500; }
+
+  .tab-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    flex-shrink: 0;
+  }
+  .section-tab:not(.active) .tab-dot { background: var(--line); }
+  .section-tab:not(.active) .tab-dot.good    { background: #68d391; }
+  .section-tab:not(.active) .tab-dot.warn    { background: #f6c142; }
+  .section-tab:not(.active) .tab-dot.bad     { background: #fc8181; }
+  .section-tab:not(.active) .tab-dot.checked { background: var(--accent); }
+
+  /* Section panels */
+  .section-panel { display: none; }
+  .section-panel.active { display: block; }
+
+  .week-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .week-info h2 {
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .week-info .week-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--light);
+    margin-top: 3px;
+  }
+
+  .week-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    width: 32px; height: 32px;
+    border: 1px solid var(--line);
+    background: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--mid);
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .week-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--mid);
+    min-width: 80px;
+    text-align: center;
+  }
+
+  /* Progress summary */
+  .progress-summary {
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .prog-stat { text-align: center; }
+  .prog-stat .num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .prog-stat .lbl {
+    font-size: 11px;
+    color: var(--light);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 2px;
+  }
+
+  .prog-stat.good .num { color: var(--good); }
+  .prog-stat.warn .num { color: var(--warn); }
+  .prog-stat.bad  .num { color: var(--bad); }
+
+  .progress-bar-wrap { flex: 1; min-width: 200px; }
+  .progress-bar-wrap .bar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--light);
+    margin-bottom: 6px;
+  }
+  .bar-track {
+    height: 6px;
+    background: var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+    display: flex;
+    gap: 1px;
+  }
+  .bar-good { background: #68d391; transition: width 0.4s; }
+  .bar-warn { background: #f6c142; transition: width 0.4s; }
+  .bar-bad  { background: #fc8181; transition: width 0.4s; }
+
+  .section-bar-toggle {
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+    transition: opacity 0.15s;
+  }
+  .section-bar-toggle:hover { opacity: 0.85; }
+
+  .section-chevron {
+    font-size: 11px;
+    opacity: 0.7;
+    transition: transform 0.2s;
+  }
+
+  .section-body {
+    display: none;
+  }
+  .section-body.open {
+    display: block;
+  }
+
+  /* Checklist card */
+  .checklist-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    margin-bottom: 4px;
+    overflow: hidden;
+  }
+
+  .section-bar {
+    background: #1e3a5f;
+    color: #fff;
+    padding: 10px 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-bar::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #5b9bd5;
+    flex-shrink: 0;
+  }
+
+  .item-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+    min-height: 52px;
+    transition: background 0.12s;
+  }
+
+  .item-row:last-child { border-bottom: none; }
+  .item-row:hover { background: #fafbff; }
+
+  .item-left {
+    padding: 10px 20px;
+  }
+
+  .item-name {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .item-note-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+
+  .note-input {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    color: var(--mid);
+    border: none;
+    outline: none;
+    background: transparent;
+    border-bottom: 1px dashed var(--line);
+    padding: 2px 4px;
+    width: 200px;
+    transition: border-color 0.15s;
+  }
+  .note-input:focus { border-bottom-color: var(--accent); }
+  .note-input::placeholder { color: var(--line); font-style: italic; }
+
+  /* Responsible person */
+  .sorumlu-wrap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .sorumlu-wrap .sorumlu-icon {
+    font-size: 11px;
+    color: var(--light);
+  }
+  .sorumlu-select {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    color: var(--mid);
+    border: none;
+    outline: none;
+    background: transparent;
+    border-bottom: 1px dashed var(--line);
+    padding: 2px 4px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    max-width: 130px;
+  }
+  .sorumlu-select:focus { border-bottom-color: var(--accent); }
+  .sorumlu-select.assigned { color: var(--accent); font-weight: 500; border-bottom-color: var(--accent-bg); }
+
+  /* WhatsApp button */
+  .wa-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: #128c7e;
+    background: #e7faf6;
+    border: 1px solid #b2dfdb;
+    padding: 3px 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .wa-btn:hover { background: #128c7e; color: #fff; border-color: #128c7e; }
+  .wa-btn.no-phone { color: var(--light); background: transparent; border-color: var(--line); cursor: default; }
+
+  /* Copy note button */
+  .copy-note-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--light);
+    background: transparent;
+    border: none;
+    padding: 2px 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    opacity: 0;
+  }
+  .item-note-row:hover .copy-note-btn { opacity: 1; }
+  .copy-note-btn:hover { color: var(--accent); }
+  .copy-note-btn.copied { color: var(--good); opacity: 1; }
+
+  /* Kişiler yönetimi paneli */
+  .kisiler-panel {
+    background: #fff;
+    border: 1px solid var(--line);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .kisiler-header {
+    padding: 10px 20px;
+    background: #f7f8fc;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+  .kisiler-header span {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mid);
+  }
+  .kisiler-body {
+    display: none;
+    padding: 14px 20px;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .kisiler-panel.open .kisiler-body { display: flex; }
+  .kisi-tag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid #bfdbfe;
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .kisi-tag:hover { background: #dbeafe; border-color: var(--accent); }
+  .kisi-tag.kisi-active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .kisi-tag.kisi-active:hover { background: #1e3a5f; }
+  .kisi-tag .remove-kisi {
+    cursor: pointer;
+    opacity: 0.5;
+    font-size: 14px;
+    line-height: 1;
+    transition: opacity 0.15s;
+  }
+  .kisi-tag .remove-kisi:hover { opacity: 1; }
+  .add-kisi-input {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    border: 1px dashed var(--line);
+    padding: 5px 10px;
+    outline: none;
+    color: var(--ink);
+    width: 160px;
+  }
+  .add-kisi-input:focus { border-color: var(--accent); }
+  .add-kisi-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+  }
+  .add-kisi-btn:hover { background: #1e429f; }
+
+  /* Photo upload */
+  .photo-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--light);
+    background: transparent;
+    border: 1px dashed var(--line);
+    padding: 3px 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .photo-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .photo-btn.has-photos { border-color: #9ae6b4; color: var(--good); background: var(--good-bg); }
+
+  .photo-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .photo-thumb-wrap {
+    position: relative;
+    width: 48px;
+    height: 48px;
+  }
+
+  .photo-thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .photo-thumb:hover { opacity: 0.8; }
+
+  .photo-remove {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--bad);
+    color: #fff;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s;
+    line-height: 1;
+    border: none;
+  }
+  .photo-thumb-wrap:hover .photo-remove { opacity: 1; }
+
+  /* Lightbox */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 90vw;
+    max-height: 80vh;
+    object-fit: contain;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  }
+  .lightbox-close {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: #fff;
+    font-size: 20px;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+  .lightbox-close:hover { background: rgba(255,255,255,0.3); }
+  .lightbox-caption {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.06em;
+  }
+
+  /* Grouped / collapsible rows */
+  .group-header-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+    min-height: 56px;
+    background: #f7fbff;
+    transition: background 0.12s;
+  }
+
+  .group-header-left {
+    padding: 10px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .group-header-left:hover { opacity: 0.85; }
+
+  .group-toggle-icon {
+    font-size: 11px;
+    color: var(--light);
+    margin-top: 3px;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+    width: 14px;
+  }
+
+  .group-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .group-sub-list {
+    display: none;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .group-body.open ~ * .group-sub-list,
+  .group-sub-list.visible { display: flex; }
+
+  .group-sub-list span {
+    font-size: 11px;
+    background: #f0f4ff;
+    border: 1px solid #d0deff;
+    padding: 2px 8px;
+    color: var(--mid);
+    font-weight: 400;
+  }
+
+  .group-body {
+    display: none;
+    border-bottom: 2px solid var(--accent-bg);
+  }
+  .group-body.open { display: block; }
+
+  /* Status selector */
+  .status-wrap {
+    padding: 0 12px;
+  }
+
+  .status-select {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    cursor: pointer;
+    outline: none;
+    color: var(--mid);
+    transition: all 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+    min-width: 110px;
+    text-align: center;
+  }
+
+  .status-select.s-iyi    { background: var(--good-bg); border-color: var(--good-border); color: var(--good); }
+  .status-select.s-sorunlu { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad); }
+  .status-select.s-bakimda { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+
+  /* Check cell */
+  .check-cell {
+    padding: 0 20px 0 8px;
+  }
+
+  .checkbox {
+    width: 20px; height: 20px;
+    border: 2px solid #cbd5e0;
+    border-radius: 3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .checkbox.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .checkbox.checked::after {
+    content: '';
+    width: 5px; height: 9px;
+    border-right: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(45deg) translate(-1px,-1px);
+  }
+
+  /* Save banner */
+  .save-banner {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--ink);
+    color: #fff;
+    padding: 12px 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 200;
+  }
+  .save-banner.show { transform: translateY(0); opacity: 1; }
+  .save-banner .save-btn { background: var(--accent); color: #fff; border: none; padding: 6px 14px; cursor: pointer; font-family: inherit; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  /* ===== HISTORY VIEW ===== */
+  .history-layout {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 20px;
+  }
+
+  .history-header {
+    margin-bottom: 24px;
+  }
+
+  .history-header h2 {
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .history-header p {
+    color: var(--light);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  .history-empty {
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--light);
+    font-size: 14px;
+  }
+
+  .history-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .history-card-header {
+    padding: 14px 20px;
+    background: #f7f8fc;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .history-week-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .history-week-meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .stat-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 2px;
+    font-weight: 600;
+  }
+  .stat-badge.good  { background: var(--good-bg);  color: var(--good); }
+  .stat-badge.warn  { background: var(--warn-bg);  color: var(--warn); }
+  .stat-badge.bad   { background: var(--bad-bg);   color: var(--bad); }
+  .stat-badge.total { background: var(--accent-bg); color: var(--accent); }
+
+  .chevron { font-size: 12px; color: var(--light); transition: transform 0.2s; }
+  .history-card.open .chevron { transform: rotate(180deg); }
+
+  .history-card-body {
+    display: none;
+    padding: 16px 20px;
+  }
+  .history-card.open .history-card-body { display: block; }
+
+  .history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .history-table th {
+    text-align: left;
+    padding: 8px 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--light);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .history-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--mid);
+  }
+
+  .history-table tr:last-child td { border-bottom: none; }
+
+  .status-chip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    font-weight: 600;
+    display: inline-block;
+  }
+  .status-chip.iyi     { background: var(--good-bg); color: var(--good); }
+  .status-chip.sorunlu { background: var(--bad-bg);  color: var(--bad); }
+  .status-chip.bakimda { background: var(--warn-bg); color: var(--warn); }
+  .status-chip.kontrol-yok { background: var(--line); color: var(--light); }
+
+  /* ===== RAPOR VIEW ===== */
+  .rapor-layout {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 20px;
+  }
+
+  .rapor-header {
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .rapor-header h2 { font-size: 20px; font-weight: 600; }
+  .rapor-header p { color: var(--light); font-size: 13px; margin-top: 4px; }
+
+  .rapor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .rapor-stat-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 20px;
+  }
+
+  .rapor-stat-card .big-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .rapor-stat-card .big-lbl {
+    font-size: 12px;
+    color: var(--light);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .rapor-stat-card.accent .big-num { color: var(--accent); }
+  .rapor-stat-card.good   .big-num { color: var(--good); }
+  .rapor-stat-card.warn   .big-num { color: var(--warn); }
+  .rapor-stat-card.bad    .big-num { color: var(--bad); }
+
+  .rapor-section {
+    background: #fff;
+    border: 1px solid var(--line);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .rapor-section-title {
+    padding: 12px 20px;
+    background: #f7f8fc;
+    border-bottom: 1px solid var(--line);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mid);
+  }
+
+  .rapor-section-body { padding: 16px 20px; }
+
+  .problem-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .problem-item:last-child { border-bottom: none; }
+  .problem-item .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .dot.bad  { background: var(--bad); }
+  .dot.warn { background: var(--warn); }
+
+  .problem-item .pi-area { font-weight: 500; color: var(--ink); }
+  .problem-item .pi-week { color: var(--light); font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+  .problem-item .pi-note { color: var(--mid); font-size: 12px; margin-top: 2px; }
+
+  .empty-rapor {
+    padding: 30px 20px;
+    text-align: center;
+    color: var(--light);
+    font-size: 13px;
+  }
+
+  /* print */
+  @media print {
+    .topbar, .save-banner { display: none; }
+    body { background: white; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="topbar">
+  <div class="topbar-title">// Haftalık Kontrol</div>
+  <div class="topbar-tabs">
+    <button class="tab-btn active" onclick="showView('check')">Kontrol</button>
+    <button class="tab-btn" onclick="showView('history')">Geçmiş</button>
+    <button class="tab-btn" onclick="showView('rapor')">Rapor</button>
+  </div>
+  <div class="topbar-actions">
+    <span id="syncIndicator" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#fc8181;margin-right:8px;">○ bağlanıyor</span>
+    <button class="btn btn-ghost" onclick="window.print()">Yazdır</button>
+    <button class="btn btn-primary" onclick="saveWeek()">Haftayı Kaydet</button>
+  </div>
+</div>
+
+<!-- ===== KONTROL VIEW ===== -->
+<div class="view active" id="view-check">
+  <div class="check-layout">
+
+    <div class="week-header">
+      <div class="week-info">
+        <h2 id="weekTitle">Bu Haftanın Kontrolü</h2>
+        <div class="week-sub" id="weekSub"></div>
+      </div>
+      <div class="week-nav">
+        <button class="nav-btn" onclick="changeWeek(-1)">‹</button>
+        <div class="week-label" id="weekLabel"></div>
+        <button class="nav-btn" onclick="changeWeek(1)">›</button>
+      </div>
+    </div>
+
+    <!-- Progress summary -->
+    <div class="progress-summary">
+      <div class="prog-stat good"><div class="num" id="countIyi">0</div><div class="lbl">İyi</div></div>
+      <div class="prog-stat warn"><div class="num" id="countBakimda">0</div><div class="lbl">Bakımda</div></div>
+      <div class="prog-stat bad"><div class="num" id="countSorunlu">0</div><div class="lbl">Sorunlu</div></div>
+      <div class="progress-bar-wrap">
+        <div class="bar-label">Tamamlanan: <span id="completedCount">0</span> / <span id="totalCount">0</span></div>
+        <div class="bar-track">
+          <div class="bar-good" id="barGood" style="width:0%"></div>
+          <div class="bar-warn" id="barWarn" style="width:0%"></div>
+          <div class="bar-bad"  id="barBad"  style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Tab Bar -->
+    <div class="section-tabbar" id="sectionTabbar"></div>
+
+    <!-- Kişiler Paneli -->
+    <div class="kisiler-panel" id="kisilerPanel">
+      <div class="kisiler-header" onclick="document.getElementById('kisilerPanel').classList.toggle('open')">
+        <span>👤 Sorumlu Kişiler</span>
+        <span style="font-size:11px;color:var(--light);">düzenle ▾</span>
+      </div>
+      <div class="kisiler-body" id="kisilerBody">
+        <input class="add-kisi-input" id="newKisiInput" type="text" placeholder="Ad Soyad…" style="width:140px;" onkeydown="if(event.key==='Enter') document.getElementById('newKisiPhone').focus()">
+        <input class="add-kisi-input" id="newKisiPhone" type="tel" placeholder="Telefon (905xx…)" style="width:160px;" onkeydown="if(event.key==='Enter') addKisi()">
+        <button class="add-kisi-btn" onclick="addKisi()">+ Ekle</button>
+      </div>
+    </div>
+
+    <!-- Person filter indicator -->
+    <div class="filter-banner" id="filterBanner" style="display:none;">
+      <span id="filterBannerText"></span>
+      <button onclick="clearPersonFilter()">× filtreyi kaldır</button>
+    </div>
+
+    <!-- Section Panels -->
+    <div id="checklistContainer"></div>
+
+  </div>
+</div>
+
+<!-- ===== GEÇMİŞ VIEW ===== -->
+<div class="view" id="view-history">
+  <div class="history-layout">
+    <div class="history-header">
+      <h2>Kontrol Geçmişi</h2>
+      <p>Kaydedilen tüm haftalık kontroller</p>
+    </div>
+    <div id="historyContainer"></div>
+  </div>
+</div>
+
+<!-- ===== RAPOR VIEW ===== -->
+<div class="view" id="view-rapor">
+  <div class="rapor-layout">
+    <div class="rapor-header">
+      <div>
+        <h2>Haftalık Özet Rapor</h2>
+        <p>Tüm kontrollerin analizi</p>
+      </div>
+    </div>
+    <div id="raporContainer"></div>
+  </div>
+</div>
+
+<!-- Save banner -->
+<div class="save-banner" id="saveBanner">
+  <span>Kaydedilmemiş değişiklikler var</span>
+  <button class="save-btn" onclick="saveWeek()">Kaydet</button>
+</div>
+
+<script>
+const SECTIONS = {
+  "−1. Kat": ["Elektrik Odası","Kazan Dairesi","Su Deposu","Kiler","Bulaşıkhane","İç Yemekhane","Dış Yemekhane"],
+  "Zemin Kat": ["İdare","Toplantı Odası","Has Oda","Giriş","Danışma","Bilgi İşlem","Kreş"],
+  "1. Kat": ["Depo","Revir","Lavabo","Sınıflar","Öğretmenler Odası"],
+  "2. Kat": ["Atölye","Ekonomi","Kütüphane","Çamaşırhane","Lavabo","Hafızlık Sınıfları"],
+  "Yatakhaneler": ["1. Kat Yatakhane","2. Kat Yatakhane","3. Kat Yatakhane","Nöbet Odası","Revir"],
+  "Mescid": ["Kostüm","Konferans","Lavabo","Mescid"],
+  "Bahçe": ["Bahçe","Görüşme Odası","Çocuk Evi","Güvenlik","Kış Bahçesi","Patates Deposu"],
+  "Kreş": ["Kreş","Atölye"]
+};
+
+const GROUPS = {};
+
+const TOTAL = Object.values(SECTIONS).flat().length;
+
+// Get week key: "2024-W03"
+function getWeekKey(date) {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const day = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2,'0')}`;
+}
+
+function getWeekDates(weekKey) {
+  const [year, week] = weekKey.split('-W').map(Number);
+  const jan4 = new Date(year, 0, 4);
+  const startOfWeek = new Date(jan4);
+  startOfWeek.setDate(jan4.getDate() - (jan4.getDay() || 7) + 1 + (week - 1) * 7);
+  const endOfWeek = new Date(startOfWeek);
+  endOfWeek.setDate(startOfWeek.getDate() + 6);
+  const fmt = d => d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+  return `${fmt(startOfWeek)} – ${fmt(endOfWeek)}`;
+}
+
+function addWeeks(weekKey, n) {
+  const [year, week] = weekKey.split('-W').map(Number);
+  const jan4 = new Date(year, 0, 4);
+  const monday = new Date(jan4);
+  monday.setDate(jan4.getDate() - (jan4.getDay() || 7) + 1 + (week - 1) * 7);
+  monday.setDate(monday.getDate() + n * 7);
+  return getWeekKey(monday);
+}
+
+// State
+let currentWeek = getWeekKey(new Date());
+let weekData = {};
+let kisiler = [];
+let dirty = false;
+let activePerson = null;
+let fbDb = null; // Firebase database reference
+
+// ===== FIREBASE =====
+function initFirebase() {
+  const script = document.createElement('script');
+  script.type = 'module';
+  script.textContent = `
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBKdefJ2PGEFTCtUXyMMY5Yi81gBN_YcSg",
+      authDomain: "haftalik-kontrol.firebaseapp.com",
+      databaseURL: "https://haftalik-kontrol-default-rtdb.firebaseio.com",
+      projectId: "haftalik-kontrol",
+      storageBucket: "haftalik-kontrol.firebasestorage.app",
+      messagingSenderId: "28130551643",
+      appId: "1:28130551643:web:805db1f19121547eb9dc7e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Expose to global scope
+    window._fbSet = (path, val) => set(ref(db, path), val);
+    window._fbListen = (path, cb) => onValue(ref(db, path), snap => cb(snap.val()));
+
+    setConnected(true);
+
+    // Listen for live changes
+    window._fbListen('haftalik_kontrol', val => {
+      if (val) {
+        window.weekData = val;
+        // Merge photos from localStorage (photos too large for Firebase free tier)
+        try {
+          const local = JSON.parse(localStorage.getItem('haftalik_kontrol') || '{}');
+          for (const wk of Object.keys(local)) {
+            if (local[wk] && local[wk].items) {
+              for (const [name, d] of Object.entries(local[wk].items)) {
+                if (d.photos && d.photos.length) {
+                  if (!window.weekData[wk]) window.weekData[wk] = { items: {} };
+                  if (!window.weekData[wk].items[name]) window.weekData[wk].items[name] = {};
+                  window.weekData[wk].items[name].photos = d.photos;
+                }
+              }
+            }
+          }
+        } catch(e) {}
+        renderChecklist();
+        renderHistory();
+      }
+    });
+
+    window._fbListen('haftalik_kisiler', val => {
+      if (val && Array.isArray(val)) {
+        window.kisiler = val.map(k => typeof k === 'string' ? { name: k, phone: '' } : k);
+        renderKisilerPanel();
+        renderChecklist();
+      }
+    });
+  `;
+  document.head.appendChild(script);
+}
+
+function setConnected(ok) {
+  const el = document.getElementById('syncIndicator');
+  if (!el) return;
+  el.textContent = ok ? '● canlı' : '○ çevrimdışı';
+  el.style.color = ok ? '#68d391' : '#fc8181';
+}
+
+function loadData() {
+  // Load from localStorage as initial/offline fallback
+  try { weekData = JSON.parse(localStorage.getItem('haftalik_kontrol') || '{}'); } catch(e) { weekData = {}; }
+  try {
+    const raw = JSON.parse(localStorage.getItem('haftalik_kisiler') || '[]');
+    kisiler = raw.map(k => typeof k === 'string' ? { name: k, phone: '' } : k);
+  } catch(e) { kisiler = []; }
+}
+
+function saveData() {
+  // Strip photos before saving to Firebase (too large), save photos only to localStorage
+  const dataForFirebase = {};
+  for (const [wk, wkData] of Object.entries(weekData)) {
+    dataForFirebase[wk] = { items: {} };
+    for (const [name, d] of Object.entries(wkData.items || {})) {
+      const { photos, ...rest } = d;
+      dataForFirebase[wk].items[name] = rest;
+    }
+  }
+
+  // Save everything to localStorage (including photos)
+  localStorage.setItem('haftalik_kontrol', JSON.stringify(weekData));
+  localStorage.setItem('haftalik_kisiler', JSON.stringify(kisiler));
+
+  // Save to Firebase (without photos)
+  if (window._fbSet) {
+    window._fbSet('haftalik_kontrol', dataForFirebase).catch(() => {});
+    window._fbSet('haftalik_kisiler', kisiler).catch(() => {});
+  }
+
+  dirty = false;
+  document.getElementById('saveBanner').classList.remove('show');
+}
+
+function addKisi() {
+  const nameInput = document.getElementById('newKisiInput');
+  const phoneInput = document.getElementById('newKisiPhone');
+  const name = nameInput.value.trim();
+  const phone = phoneInput.value.trim().replace(/\s+/g, '');
+  if (!name || kisiler.find(k => k.name === name)) return;
+  kisiler.push({ name, phone });
+  nameInput.value = '';
+  phoneInput.value = '';
+  saveData();
+  renderKisilerPanel();
+  renderChecklist();
+}
+
+function removeKisi(name) {
+  kisiler = kisiler.filter(k => k.name !== name);
+  saveData();
+  renderKisilerPanel();
+  renderChecklist();
+}
+
+function renderKisilerPanel() {
+  const body = document.getElementById('kisilerBody');
+  body.querySelectorAll('.kisi-tag').forEach(t => t.remove());
+  const input = body.querySelector('.add-kisi-input');
+  const sorted = [...kisiler].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  for (const k of sorted) {
+    const tag = document.createElement('div');
+    const isActive = activePerson === k.name;
+    tag.className = 'kisi-tag' + (isActive ? ' kisi-active' : '');
+    tag.title = isActive ? 'Filtreyi kaldır' : `${k.name} alanlarını göster`;
+    const waIcon = k.phone ? `<a href="https://wa.me/${k.phone.replace(/\D/g,'')}" target="_blank" style="color:inherit;text-decoration:none;margin-left:4px;" title="WhatsApp'ta aç" onclick="event.stopPropagation()">📱</a>` : '';
+    tag.innerHTML = `<span class="kisi-filter-name">${isActive ? '👁 ' : ''}${k.name}</span>${k.phone ? ` <span style="opacity:0.6;font-size:10px;">${k.phone}</span>` : ''}${waIcon} <span class="remove-kisi" onclick="event.stopPropagation();removeKisi('${k.name.replace(/'/g,"\\'")}')">×</span>`;
+    tag.addEventListener('click', () => {
+      activePerson = activePerson === k.name ? null : k.name;
+      renderKisilerPanel();
+      applyPersonFilter();
+    });
+    body.insertBefore(tag, input);
+  }
+}
+
+function applyPersonFilter() {
+  const items = getWeekItems();
+  const banner = document.getElementById('filterBanner');
+
+  // Show/hide filter banner
+  if (activePerson) {
+    const count = Object.values(items).filter(d => d.sorumlu === activePerson).length;
+    document.getElementById('filterBannerText').textContent =
+      `👤 ${activePerson} — ${count} alan atanmış`;
+    banner.style.display = 'flex';
+  } else {
+    banner.style.display = 'none';
+  }
+
+  document.querySelectorAll('.item-row').forEach(row => {
+    const name = row.querySelector('.note-input')?.dataset.name;
+    if (!name) return;
+    if (!activePerson) {
+      row.style.display = '';
+    } else {
+      const d = items[name] || {};
+      row.style.display = (d.sorumlu === activePerson) ? '' : 'none';
+    }
+  });
+
+  // Show/hide section panels based on visible rows
+  document.querySelectorAll('.section-panel').forEach(panel => {
+    if (!activePerson) {
+      panel.style.display = '';
+      panel.classList.toggle('active', activeSection === null || panel.dataset.section === activeSection);
+      return;
+    }
+    const visibleRows = [...panel.querySelectorAll('.item-row')]
+      .filter(r => r.style.display !== 'none');
+    panel.style.display = visibleRows.length ? '' : 'none';
+    panel.classList.toggle('active', visibleRows.length > 0);
+  });
+
+  if (activePerson) {
+    activeSection = null;
+    renderSectionTabs();
+  }
+}
+
+function clearPersonFilter() {
+  activePerson = null;
+  renderKisilerPanel();
+  applyPersonFilter();
+  renderSectionTabs();
+}
+
+function getWeekItems() {
+  if (!weekData[currentWeek]) weekData[currentWeek] = { items: {} };
+  return weekData[currentWeek].items;
+}
+
+function setDirty() {
+  dirty = true;
+  document.getElementById('saveBanner').classList.add('show');
+}
+
+// Build a single item row element (reusable for normal + grouped items)
+function buildItemRow(name, items) {
+  const d = items[name] || { status: '', note: '', checked: false };
+  const row = document.createElement('div');
+  row.className = 'item-row';
+
+  row.innerHTML = `
+    <div class="item-left">
+      <div class="item-name">${name}</div>
+      <div class="item-note-row">
+        <input class="note-input" type="text" placeholder="not ekle…" value="${(d.note||'').replace(/"/g,'&quot;')}" data-name="">
+        <button class="copy-note-btn" title="Notu kopyala">⎘</button>
+        <div class="sorumlu-wrap">
+          <span class="sorumlu-icon">👤</span>
+          <select class="sorumlu-select ${d.sorumlu ? 'assigned' : ''}">
+            <option value="">sorumlu…</option>
+            ${[...kisiler].sort((a,b)=>a.name.localeCompare(b.name,'tr')).map(k => `<option value="${k.name}" ${d.sorumlu===k.name?'selected':''}>${k.name}</option>`).join('')}
+          </select>
+        </div>
+        <span class="wa-btn-wrap"></span>
+        <button class="photo-btn ${(d.photos&&d.photos.length)?'has-photos':''}">
+          📷 ${(d.photos&&d.photos.length) ? d.photos.length+' fotoğraf' : 'fotoğraf ekle'}
+        </button>
+      </div>
+      <div class="photo-thumbs"></div>
+    </div>
+    <div class="status-wrap">
+      <select class="status-select ${d.status ? 's-'+d.status : ''}">
+        <option value="">— durum —</option>
+        <option value="iyi" ${d.status==='iyi'?'selected':''}>✓ İyi</option>
+        <option value="bakimda" ${d.status==='bakimda'?'selected':''}>⚙ Bakımda</option>
+        <option value="sorunlu" ${d.status==='sorunlu'?'selected':''}>✕ Sorunlu</option>
+      </select>
+    </div>
+    <div class="check-cell">
+      <div class="checkbox ${d.checked?'checked':''}"></div>
+    </div>
+  `;
+
+  // Wire up events via JS (no inline onclick — avoids quote/character escaping issues)
+  row.querySelector('.note-input').addEventListener('input', e => {
+    getWeekItems()[name] = getWeekItems()[name] || {};
+    getWeekItems()[name].note = e.target.value;
+    setDirty();
+  });
+
+  row.querySelector('.copy-note-btn').addEventListener('click', function() {
+    copyNote(name, this);
+  });
+
+  const photoBtn = row.querySelector('.photo-btn');
+  photoBtn.addEventListener('click', () => triggerPhotoUpload(name));
+
+  const sel = row.querySelector('.status-select');
+  sel.addEventListener('change', e => {
+    getWeekItems()[name] = getWeekItems()[name] || {};
+    getWeekItems()[name].status = e.target.value;
+    sel.className = 'status-select' + (e.target.value ? ' s-'+e.target.value : '');
+    if (e.target.value) {
+      const cb = row.querySelector('.checkbox');
+      cb.classList.add('checked');
+      getWeekItems()[name].checked = true;
+    }
+    setDirty();
+    updateProgress();
+  });
+
+  row.querySelector('.checkbox').addEventListener('click', e => {
+    const cb = e.currentTarget;
+    const isChecked = cb.classList.toggle('checked');
+    getWeekItems()[name] = getWeekItems()[name] || {};
+    getWeekItems()[name].checked = isChecked;
+    setDirty();
+    updateProgress();
+  });
+
+  const sorumluSel = row.querySelector('.sorumlu-select');
+  sorumluSel.addEventListener('change', e => {
+    getWeekItems()[name] = getWeekItems()[name] || {};
+    getWeekItems()[name].sorumlu = e.target.value;
+    sorumluSel.className = 'sorumlu-select' + (e.target.value ? ' assigned' : '');
+    updateWaBtn(row, name, e.target.value);
+    setDirty();
+  });
+
+  if (d.sorumlu) updateWaBtn(row, name, d.sorumlu);
+
+  if (d.photos && d.photos.length) {
+    setTimeout(() => updatePhotoThumbs(name), 0);
+  }
+
+  return row;
+}
+
+let activeSection = null;
+
+function renderSectionTabs() {
+  const items = getWeekItems();
+  const tabbar = document.getElementById('sectionTabbar');
+  if (!tabbar) return;
+  tabbar.innerHTML = '';
+
+  const sections = Object.keys(SECTIONS);
+
+  // "Tüm Alanlar" tab
+  const allTab = document.createElement('button');
+  allTab.className = 'section-tab' + (!activeSection ? ' active' : '');
+  allTab.innerHTML = `Tüm Alanlar`;
+  allTab.addEventListener('click', () => switchSection(null));
+  tabbar.appendChild(allTab);
+
+  for (const section of sections) {
+    const names = SECTIONS[section];
+    const statuses = names.map(n => items[n] && items[n].status).filter(Boolean);
+    const hasBad   = statuses.includes('sorunlu');
+    const hasWarn  = statuses.includes('bakimda');
+    const allDone  = names.length > 0 && names.every(n => items[n] && items[n].checked);
+    const dotClass = hasBad ? 'bad' : hasWarn ? 'warn' : allDone ? 'checked' : '';
+
+    const tab = document.createElement('button');
+    tab.className = 'section-tab' + (section === activeSection ? ' active' : '');
+    tab.innerHTML = `${section}<span class="tab-dot ${dotClass}"></span>`;
+    tab.addEventListener('click', () => switchSection(section));
+    tabbar.appendChild(tab);
+  }
+}
+
+function switchSection(section) {
+  activeSection = section;
+  // Show/hide panels
+  document.querySelectorAll('.section-panel').forEach(p => {
+    p.classList.toggle('active', section === null || p.dataset.section === section);
+  });
+  renderSectionTabs(); // refresh dots
+}
+
+function setupScrollSpy() {} // no-op in tab mode
+
+// Render checklist
+function renderChecklist() {
+  const items = getWeekItems();
+  const container = document.getElementById('checklistContainer');
+  container.innerHTML = '';
+
+  // default: show all
+  if (activeSection !== null && !Object.keys(SECTIONS).includes(activeSection)) {
+    activeSection = null;
+  }
+
+  for (const [section, names] of Object.entries(SECTIONS)) {
+    const panel = document.createElement('div');
+    panel.className = 'section-panel' + (activeSection === null || section === activeSection ? ' active' : '');
+    panel.dataset.section = section;
+
+    const card = document.createElement('div');
+    card.className = 'checklist-card section-card';
+    card.dataset.section = section;
+
+    const bar = document.createElement('div');
+    bar.className = 'section-bar section-bar-toggle';
+    bar.innerHTML = `<span>${section}</span><span class="section-chevron">▲</span>`;
+
+    const sectionBody = document.createElement('div');
+    sectionBody.className = 'section-body open';
+
+    bar.addEventListener('click', () => {
+      const isOpen = sectionBody.classList.toggle('open');
+      bar.querySelector('.section-chevron').textContent = isOpen ? '▲' : '▼';
+    });
+
+    card.appendChild(bar);
+
+    for (const name of names) {
+      sectionBody.appendChild(buildItemRow(name, items));
+    }
+
+    // Render any groups for this section
+    const sectionGroups = GROUPS[section] || [];
+    for (const group of sectionGroups) {
+      const gKey = `__group__${group.groupName}`;
+      const gd = items[gKey] || { status: '', note: '', checked: false, sorumlu: '' };
+
+      // ── Group header row (has all controls) ──
+      const headerRow = document.createElement('div');
+      headerRow.className = 'group-header-row';
+      headerRow.innerHTML = `
+        <div class="group-header-left">
+          <div class="group-toggle-icon">▼</div>
+          <div>
+            <div class="group-name">📋 ${group.groupName}
+              <span class="group-sub-list">${group.items.map(n=>`<span>${n}</span>`).join('')}</span>
+            </div>
+            <div class="item-note-row" style="margin-top:4px;">
+              <input class="note-input" type="text" placeholder="not ekle…" value="${gd.note||''}">
+              <button class="copy-note-btn" title="Notu kopyala">⎘</button>
+              <div class="sorumlu-wrap">
+                <span class="sorumlu-icon">👤</span>
+                <select class="sorumlu-select ${gd.sorumlu ? 'assigned' : ''}">
+                  <option value="">sorumlu…</option>
+                  ${[...kisiler].sort((a,b)=>a.name.localeCompare(b.name,'tr')).map(k => `<option value="${k.name}" ${gd.sorumlu===k.name?'selected':''}>${k.name}</option>`).join('')}
+                </select>
+              </div>
+              <span class="wa-btn-wrap"></span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding-right:20px;">
+          <select class="status-select ${gd.status ? 's-'+gd.status : ''}">
+            <option value="">— durum —</option>
+            <option value="iyi" ${gd.status==='iyi'?'selected':''}>✓ İyi</option>
+            <option value="bakimda" ${gd.status==='bakimda'?'selected':''}>⚙ Bakımda</option>
+            <option value="sorunlu" ${gd.status==='sorunlu'?'selected':''}>✕ Sorunlu</option>
+          </select>
+          <div class="checkbox ${gd.checked?'checked':''}"></div>
+        </div>
+      `;
+
+      // ── Collapsible body: display-only list ──
+      const bodyEl = document.createElement('div');
+      bodyEl.className = 'group-body';
+      bodyEl.innerHTML = `
+        <div style="padding:10px 20px 10px 48px;display:flex;flex-wrap:wrap;gap:8px;">
+          ${group.items.map(n => `<span style="font-size:12px;background:#f0f4ff;border:1px solid #d0deff;padding:4px 10px;color:var(--mid);">${n}</span>`).join('')}
+        </div>
+      `;
+
+      // Toggle expand/collapse — only on left area
+      headerRow.querySelector('.group-header-left').addEventListener('click', () => {
+        headerRow.querySelector('.group-toggle-icon').textContent =
+          bodyEl.classList.toggle('open') ? '▲' : '▼';
+      });
+
+      // Note input
+      headerRow.querySelector('.note-input').addEventListener('input', e => {
+        getWeekItems()[gKey] = getWeekItems()[gKey] || {};
+        getWeekItems()[gKey].note = e.target.value;
+        setDirty();
+      });
+
+      // Copy note
+      headerRow.querySelector('.copy-note-btn').addEventListener('click', function() {
+        copyNote(gKey, this);
+      });
+
+      // Status
+      const gSel = headerRow.querySelector('.status-select');
+      gSel.addEventListener('change', e => {
+        getWeekItems()[gKey] = getWeekItems()[gKey] || {};
+        getWeekItems()[gKey].status = e.target.value;
+        gSel.className = 'status-select' + (e.target.value ? ' s-'+e.target.value : '');
+        if (e.target.value) {
+          cb.classList.add('checked');
+          getWeekItems()[gKey].checked = true;
+        }
+        setDirty();
+        updateProgress();
+      });
+
+      // Checkbox
+      const cb = headerRow.querySelector('.checkbox');
+      cb.addEventListener('click', e => {
+        e.stopPropagation();
+        const isChecked = cb.classList.toggle('checked');
+        getWeekItems()[gKey] = getWeekItems()[gKey] || {};
+        getWeekItems()[gKey].checked = isChecked;
+        setDirty();
+        updateProgress();
+      });
+
+      // Sorumlu
+      const gSorumlu = headerRow.querySelector('.sorumlu-select');
+      gSorumlu.addEventListener('change', e => {
+        getWeekItems()[gKey] = getWeekItems()[gKey] || {};
+        getWeekItems()[gKey].sorumlu = e.target.value;
+        gSorumlu.className = 'sorumlu-select' + (e.target.value ? ' assigned' : '');
+        updateWaBtn(headerRow, gKey, e.target.value);
+        setDirty();
+      });
+
+      if (gd.sorumlu) updateWaBtn(headerRow, gKey, gd.sorumlu);
+
+      sectionBody.appendChild(headerRow);
+      sectionBody.appendChild(bodyEl);
+    }
+
+    card.appendChild(sectionBody);
+    panel.appendChild(card);
+    container.appendChild(panel);
+  }
+
+  updateProgress();
+  updateWeekLabel();
+  renderSectionTabs();
+  setTimeout(setupScrollSpy, 50);
+}
+
+function updateProgress() {
+  const items = getWeekItems();
+  let iyi=0, bakimda=0, sorunlu=0, checked=0;
+  for (const d of Object.values(items)) {
+    if (d.status === 'iyi') iyi++;
+    if (d.status === 'bakimda') bakimda++;
+    if (d.status === 'sorunlu') sorunlu++;
+    if (d.checked) checked++;
+  }
+  document.getElementById('countIyi').textContent = iyi;
+  document.getElementById('countBakimda').textContent = bakimda;
+  document.getElementById('countSorunlu').textContent = sorunlu;
+  document.getElementById('completedCount').textContent = checked;
+  const totalEl = document.getElementById('totalCount');
+  if (totalEl) totalEl.textContent = TOTAL;
+  document.getElementById('barGood').style.width = (iyi/TOTAL*100)+'%';
+  document.getElementById('barWarn').style.width = (bakimda/TOTAL*100)+'%';
+  document.getElementById('barBad').style.width  = (sorunlu/TOTAL*100)+'%';
+  renderSectionTabs();
+}
+
+function updateWeekLabel() {
+  const today = getWeekKey(new Date());
+  document.getElementById('weekLabel').textContent = currentWeek === today ? 'Bu hafta' : currentWeek;
+  document.getElementById('weekSub').textContent = getWeekDates(currentWeek);
+  document.getElementById('weekTitle').textContent = currentWeek === today ? 'Bu Haftanın Kontrolü' : currentWeek + ' Kontrolü';
+}
+
+function changeWeek(n) {
+  if (dirty) saveWeek();
+  currentWeek = addWeeks(currentWeek, n);
+  activePerson = null;
+  renderChecklist();
+}
+
+function saveWeek() {
+  saveData();
+  const banner = document.getElementById('saveBanner');
+  banner.querySelector('span').textContent = '✓ Kaydedildi';
+  banner.classList.add('show');
+  setTimeout(() => banner.classList.remove('show'), 2000);
+  setTimeout(() => { banner.querySelector('span').textContent = 'Kaydedilmemiş değişiklikler var'; }, 2100);
+}
+
+// ===== HISTORY =====
+function renderHistory() {
+  const container = document.getElementById('historyContainer');
+  const keys = Object.keys(weekData).sort().reverse();
+
+  if (keys.length === 0) {
+    container.innerHTML = '<div class="history-empty">Henüz kaydedilmiş kontrol yok.<br>Kontrol sekmesinde "Haftayı Kaydet" butonunu kullanın.</div>';
+    return;
+  }
+
+  container.innerHTML = '';
+  const allNames = Object.values(SECTIONS).flat();
+  const statusMap = { iyi:'İyi', bakimda:'Bakımda', sorunlu:'Sorunlu' };
+
+  for (const wk of keys) {
+    const items = weekData[wk].items || {};
+    let iyi=0, bakimda=0, sorunlu=0, checked=0;
+    for (const d of Object.values(items)) {
+      if (d.status === 'iyi') iyi++;
+      if (d.status === 'bakimda') bakimda++;
+      if (d.status === 'sorunlu') sorunlu++;
+      if (d.checked) checked++;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'history-card';
+
+    // Header
+    const header = document.createElement('div');
+    header.className = 'history-card-header';
+    const titleDiv = document.createElement('div');
+    titleDiv.className = 'history-week-title';
+    titleDiv.innerHTML = wk + ' <span style="font-weight:300;color:var(--light);font-size:12px;">' + getWeekDates(wk) + '</span>';
+    const metaDiv = document.createElement('div');
+    metaDiv.className = 'history-week-meta';
+    metaDiv.innerHTML =
+      '<span class="stat-badge total">' + checked + '/' + TOTAL + ' kontrol</span>' +
+      (iyi ? '<span class="stat-badge good">' + iyi + ' iyi</span>' : '') +
+      (bakimda ? '<span class="stat-badge warn">' + bakimda + ' bakımda</span>' : '') +
+      (sorunlu ? '<span class="stat-badge bad">' + sorunlu + ' sorunlu</span>' : '') +
+      '<span class="chevron">▼</span>';
+    header.append(titleDiv, metaDiv);
+    header.addEventListener('click', () => card.classList.toggle('open'));
+
+    // Body with table
+    const body = document.createElement('div');
+    body.className = 'history-card-body';
+    const table = document.createElement('table');
+    table.className = 'history-table';
+    table.innerHTML = '<thead><tr><th>Alan</th><th>Durum</th><th>Sorumlu</th><th>Fotoğraf</th><th>Not</th></tr></thead>';
+    const tbody = document.createElement('tbody');
+
+    for (const name of allNames) {
+      const d = items[name] || {};
+      const tr = document.createElement('tr');
+      const displayName = name.startsWith('__group__') ? '📋 ' + name.replace('__group__','') : name;
+
+      const tdArea = document.createElement('td');
+      tdArea.textContent = displayName;
+
+      const tdStatus = document.createElement('td');
+      const chip = document.createElement('span');
+      chip.className = 'status-chip ' + (d.status || 'kontrol-yok');
+      chip.textContent = statusMap[d.status] || '—';
+      tdStatus.appendChild(chip);
+
+      const tdSorumlu = document.createElement('td');
+      tdSorumlu.style.cssText = 'color:var(--accent);font-size:12px;font-weight:500;';
+      tdSorumlu.textContent = d.sorumlu || '—';
+
+      const tdPhotos = document.createElement('td');
+      tdPhotos.style.whiteSpace = 'nowrap';
+      if (d.photos && d.photos.length) {
+        d.photos.forEach((p) => {
+          const img = document.createElement('img');
+          img.src = p.data;
+          img.style.cssText = 'width:32px;height:32px;object-fit:cover;border:1px solid var(--line);cursor:pointer;margin-right:3px;';
+          img.title = p.name;
+          img.addEventListener('click', () => openLightboxDirect(p.data, name + ' — ' + p.name));
+          tdPhotos.appendChild(img);
+        });
+      } else {
+        tdPhotos.textContent = '—';
+      }
+
+      const tdNote = document.createElement('td');
+      tdNote.style.cssText = 'color:var(--mid);font-size:12px;';
+      tdNote.textContent = d.note || '—';
+
+      tr.append(tdArea, tdStatus, tdSorumlu, tdPhotos, tdNote);
+      tbody.appendChild(tr);
+    }
+
+    table.appendChild(tbody);
+    body.appendChild(table);
+    card.append(header, body);
+    container.appendChild(card);
+  }
+}
+
+// ===== RAPOR =====
+function renderRapor() {
+  const container = document.getElementById('raporContainer');
+  const keys = Object.keys(weekData).sort().reverse();
+
+  if (keys.length === 0) {
+    container.innerHTML = '<div class="empty-rapor">Henüz veri yok. Kontrol yapıp kaydedin.</div>';
+    return;
+  }
+
+  const allNames = Object.values(SECTIONS).flat();
+  let totalChecks=0, totalIyi=0, totalBakimda=0, totalSorunlu=0;
+  const problemHistory = {}; // name -> [{week, status, note, sorumlu}]
+  const sorumluStats = {}; // sorumlu -> {iyi, bakimda, sorunlu, total}
+
+  for (const wk of keys) {
+    const items = weekData[wk].items || {};
+    for (const name of allNames) {
+      const d = items[name] || {};
+      if (d.checked) totalChecks++;
+      if (d.status === 'iyi') totalIyi++;
+      if (d.status === 'bakimda') totalBakimda++;
+      if (d.status === 'sorunlu') totalSorunlu++;
+      if (d.sorumlu) {
+        if (!sorumluStats[d.sorumlu]) sorumluStats[d.sorumlu] = {iyi:0,bakimda:0,sorunlu:0,total:0};
+        sorumluStats[d.sorumlu].total++;
+        if (d.status) sorumluStats[d.sorumlu][d.status]++;
+      }
+      if (d.status === 'sorunlu' || d.status === 'bakimda') {
+        if (!problemHistory[name]) problemHistory[name] = [];
+        problemHistory[name].push({ week: wk, status: d.status, note: d.note || '', sorumlu: d.sorumlu || '' });
+      }
+    }
+  }
+
+  const problematicAreas = Object.entries(problemHistory)
+    .sort((a,b) => b[1].length - a[1].length);
+
+  const sorumluEntries = Object.entries(sorumluStats);
+
+  container.innerHTML = `
+    <div class="rapor-grid">
+      <div class="rapor-stat-card accent">
+        <div class="big-num">${keys.length}</div>
+        <div class="big-lbl">Hafta kaydı</div>
+      </div>
+      <div class="rapor-stat-card good">
+        <div class="big-num">${totalIyi}</div>
+        <div class="big-lbl">İyi kontrol</div>
+      </div>
+      <div class="rapor-stat-card warn">
+        <div class="big-num">${totalBakimda}</div>
+        <div class="big-lbl">Bakımda</div>
+      </div>
+      <div class="rapor-stat-card bad">
+        <div class="big-num">${totalSorunlu}</div>
+        <div class="big-lbl">Sorunlu</div>
+      </div>
+    </div>
+
+    <div class="rapor-section">
+      <div class="rapor-section-title">Sorunlu / Bakımdaki Alanlar (geçmişe göre)</div>
+      <div class="rapor-section-body">
+        ${problematicAreas.length === 0
+          ? '<div class="empty-rapor">Sorunlu alan kaydı yok 👍</div>'
+          : problematicAreas.map(([name, entries]) => entries.map(e => `
+              <div class="problem-item">
+                <div class="dot ${e.status}"></div>
+                <div>
+                  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                    <span class="pi-area">${name}</span>
+                    <span class="pi-week">${e.week}</span>
+                    <span class="status-chip ${e.status}">${e.status === 'sorunlu' ? 'Sorunlu' : 'Bakımda'}</span>
+                    ${e.sorumlu ? `<span style="font-size:11px;color:var(--accent);">👤 ${e.sorumlu}</span>` : ''}
+                  </div>
+                  ${e.note ? `<div class="pi-note">${e.note}</div>` : ''}
+                </div>
+              </div>`).join('')
+          ).join('')}
+      </div>
+    </div>
+
+    <div class="rapor-section">
+      <div class="rapor-section-title">Sorumlu Kişi Performansı</div>
+      <div class="rapor-section-body">
+        ${sorumluEntries.length === 0
+          ? '<div class="empty-rapor">Henüz sorumlu atanmamış</div>'
+          : sorumluEntries.map(([kisiName, s]) => {
+              const kisi = kisiler.find(k => k.name === kisiName) || { name: kisiName, phone: '' };
+              const phone = kisi.phone ? kisi.phone.replace(/\D/g,'') : '';
+              const waHtml = phone
+                ? `<a href="https://wa.me/${phone}" target="_blank" style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#128c7e;background:#e7faf6;border:1px solid #b2dfdb;padding:3px 8px;text-decoration:none;white-space:nowrap;">💬 WhatsApp</a>`
+                : kisi.phone === '' ? `<span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--light);border:1px dashed var(--line);padding:3px 8px;">numara yok</span>` : '';
+              return `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:8px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:32px;height:32px;border-radius:50%;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--accent);">
+                  ${kisiName.charAt(0).toUpperCase()}
+                </div>
+                <div>
+                  <span style="font-size:14px;font-weight:500;">${kisiName}</span>
+                  ${kisi.phone ? `<div style="font-size:11px;color:var(--light);font-family:'IBM Plex Mono',monospace;">${kisi.phone}</div>` : ''}
+                </div>
+                ${waHtml}
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="stat-badge total">${s.total} kontrol</span>
+                ${s.iyi ? `<span class="stat-badge good">${s.iyi} iyi</span>` : ''}
+                ${s.bakimda ? `<span class="stat-badge warn">${s.bakimda} bakımda</span>` : ''}
+                ${s.sorunlu ? `<span class="stat-badge bad">${s.sorunlu} sorunlu</span>` : ''}
+              </div>
+            </div>
+          `;}).join('')}
+      </div>
+    </div>
+
+    <div class="rapor-section">
+      <div class="rapor-section-title">En çok sorun yaşanan alanlar</div>
+      <div class="rapor-section-body">
+        ${problematicAreas.length === 0
+          ? '<div class="empty-rapor">Veri yok</div>'
+          : problematicAreas.slice(0,5).map(([name, entries]) => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);">
+              <span style="font-size:14px;font-weight:500;">${name}</span>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <div style="width:120px;height:6px;background:var(--line);border-radius:3px;overflow:hidden;">
+                  <div style="height:100%;background:var(--bad);width:${Math.min(100, entries.length / keys.length * 100)}%;"></div>
+                </div>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mid);">${entries.length}/${keys.length} hafta</span>
+              </div>
+            </div>
+          `).join('') }
+      </div>
+    </div>
+  `;
+}
+
+// ===== NAVIGATION =====
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelector(`.tab-btn[onclick*="${name}"]`).classList.add('active');
+  if (name === 'history') renderHistory();
+  if (name === 'rapor') renderRapor();
+}
+
+// ===== WHATSAPP & COPY =====
+function updateWaBtn(row, areaName, sorumluName) {
+  const wrap = row.querySelector('.wa-btn-wrap');
+  if (!wrap) return;
+  if (!sorumluName) { wrap.innerHTML = ''; return; }
+
+  const kisi = kisiler.find(k => k.name === sorumluName);
+  if (!kisi) { wrap.innerHTML = ''; return; }
+
+  const phone = kisi.phone ? kisi.phone.replace(/\D/g,'') : '';
+  const items = getWeekItems();
+  const d = items[areaName] || {};
+  const statusMap = { iyi:'✓ İyi', bakimda:'⚙ Bakımda', sorunlu:'✕ Sorunlu' };
+  const statusStr = statusMap[d.status] || 'Kontrol edilmedi';
+  const msg = encodeURIComponent(`Merhaba ${sorumluName},\n📍 Alan: ${areaName}\n📊 Durum: ${statusStr}${d.note ? '\n📝 Not: '+d.note : ''}\n📅 Hafta: ${currentWeek} (${getWeekDates(currentWeek)})`);
+
+  if (phone) {
+    wrap.innerHTML = `<a class="wa-btn" href="https://wa.me/${phone}?text=${msg}" target="_blank">💬 WA</a>`;
+  } else {
+    wrap.innerHTML = `<span class="wa-btn no-phone" title="Telefon numarası girilmemiş">💬 WA</span>`;
+  }
+}
+
+function copyNote(areaName, btn) {
+  const items = getWeekItems();
+  const d = items[areaName] || {};
+  const statusMap = { iyi:'İyi', bakimda:'Bakımda', sorunlu:'Sorunlu' };
+  const lines = [
+    `Alan: ${areaName}`,
+    d.status ? `Durum: ${statusMap[d.status]}` : '',
+    d.sorumlu ? `Sorumlu: ${d.sorumlu}` : '',
+    d.note ? `Not: ${d.note}` : '',
+    `Hafta: ${currentWeek} (${getWeekDates(currentWeek)})`
+  ].filter(Boolean).join('\n');
+
+  navigator.clipboard.writeText(lines).then(() => {
+    btn.textContent = '✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '⎘'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+// ===== PHOTOS =====
+let currentPhotoTarget = null; // name of item receiving photos
+
+function triggerPhotoUpload(name) {
+  currentPhotoTarget = name;
+  document.getElementById('photoFileInput').click();
+}
+
+function handlePhotoUpload(e) {
+  const files = Array.from(e.target.files);
+  if (!files.length || !currentPhotoTarget) return;
+  const name = currentPhotoTarget;
+
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const items = getWeekItems();
+      items[name] = items[name] || {};
+      items[name].photos = items[name].photos || [];
+      items[name].photos.push({ data: ev.target.result, name: file.name });
+      setDirty();
+      // Re-render just the thumbnails for this row
+      updatePhotoThumbs(name);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  e.target.value = ''; // reset input
+}
+
+function updatePhotoThumbs(name) {
+  const items = getWeekItems();
+  const photos = (items[name] && items[name].photos) || [];
+
+  // Find all rows and locate the one matching this name via item-name text
+  const allRows = document.querySelectorAll('.item-row');
+  let container = null, btn = null;
+  for (const row of allRows) {
+    const nameEl = row.querySelector('.item-name');
+    if (nameEl && nameEl.textContent === name) {
+      container = row.querySelector('.photo-thumbs');
+      btn = row.querySelector('.photo-btn');
+      break;
+    }
+  }
+  if (!container || !btn) return;
+
+  container.innerHTML = '';
+  photos.forEach((photo, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'photo-thumb-wrap';
+    const img = document.createElement('img');
+    img.className = 'photo-thumb';
+    img.src = photo.data;
+    img.alt = photo.name;
+    img.addEventListener('click', () => openLightboxByName(name, i));
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'photo-remove';
+    removeBtn.textContent = '×';
+    removeBtn.addEventListener('click', () => removePhoto(name, i));
+    wrap.appendChild(img);
+    wrap.appendChild(removeBtn);
+    container.appendChild(wrap);
+  });
+
+  btn.className = 'photo-btn' + (photos.length ? ' has-photos' : '');
+  btn.textContent = photos.length ? `📷 ${photos.length} fotoğraf` : '📷 fotoğraf ekle';
+}
+
+function removePhoto(name, index) {
+  const items = getWeekItems();
+  if (items[name] && items[name].photos) {
+    items[name].photos.splice(index, 1);
+    setDirty();
+    updatePhotoThumbs(name);
+  }
+}
+
+function openLightboxByName(name, index) {
+  const items = getWeekItems();
+  const photos = (items[name] && items[name].photos) || [];
+  if (!photos[index]) return;
+  document.getElementById('lightboxImg').src = photos[index].data;
+  document.getElementById('lightboxCaption').textContent = `${name} — ${photos[index].name}`;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function openLightboxDirect(src, caption) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightboxCaption').textContent = caption;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeLightbox();
+});
+
+// Init
+loadData();
+renderKisilerPanel();
+renderChecklist();
+initFirebase();
+
+// Delegated click for history photo thumbnails
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('hist-photo-thumb')) {
+    const wk = e.target.dataset.wk;
+    const area = e.target.dataset.area;
+    const idx = parseInt(e.target.dataset.idx);
+    const photos = weekData[wk] && weekData[wk].items[area] && weekData[wk].items[area].photos;
+    if (photos && photos[idx]) {
+      openLightboxDirect(photos[idx].data, area + ' — ' + photos[idx].name);
+    }
+  }
+});
+
+// Auto-save on close
+window.addEventListener('beforeunload', () => { if (dirty) saveData(); });
+</script>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="event.stopPropagation();closeLightbox()">×</button>
+  <img id="lightboxImg" src="" alt="" onclick="event.stopPropagation()">
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+</div>
+
+<!-- Hidden file input -->
+<input type="file" id="photoFileInput" accept="image/*" multiple style="display:none" onchange="handlePhotoUpload(event)">
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
